@@ -1,0 +1,8 @@
+{
+  "name": "CivicShield Reports",
+  "description": "Mobile-first public cyber incident reporting and SOC analyst triage console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
