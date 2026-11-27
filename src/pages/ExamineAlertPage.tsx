@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { AboutAndLimits } from '../components/AboutAndLimits';
 import { AnalystLogin } from '../components/AnalystLogin';
-import { PriorityBadge, StatusLabel } from '../components/PriorityBadge';
+import { CategoryLabel, PriorityBadge, StatusLabel } from '../components/PriorityBadge';
 import { RiskGauge } from '../components/RiskGauge';
 import { supabase } from '../lib/supabase';
 import {
@@ -202,7 +202,7 @@ export const ExamineAlertPage: React.FC<ExamineAlertPageProps> = ({
           <section className="rounded-2xl border border-slate-800 bg-[#0F1622] p-4 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-300">
                   <span className="font-semibold text-sky-300">{report.service}</span>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono tabular-nums">
@@ -210,8 +210,11 @@ export const ExamineAlertPage: React.FC<ExamineAlertPageProps> = ({
                   </span>
                 </div>
                 <h1 className="mt-1.5 text-xl sm:text-2xl font-bold tracking-tight text-slate-100">
-                  Examine alert: {report.category}
+                  Examine alert
                 </h1>
+                <div className="mt-1.5">
+                  <CategoryLabel category={report.category} />
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">

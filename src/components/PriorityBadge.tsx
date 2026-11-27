@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, CheckCircle2, Clock, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { getCategoryMeta } from '../types/report';
 
 interface PriorityBadgeProps {
   priority: string;
@@ -63,6 +64,20 @@ export const StatusLabel: React.FC<StatusLabelProps> = ({ status }) => {
     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 whitespace-nowrap shrink-0">
       <span className="h-1.5 w-1.5 rounded-full bg-slate-400" aria-hidden="true" />
       <span>New</span>
+    </span>
+  );
+};
+
+interface CategoryLabelProps {
+  category: string;
+}
+
+export const CategoryLabel: React.FC<CategoryLabelProps> = ({ category }) => {
+  const meta = getCategoryMeta(category);
+  return (
+    <span className={`inline-flex items-center gap-2 text-sm sm:text-base font-semibold ${meta.colorText} min-w-0`}>
+      <span className={`h-2 w-2 rounded-full shrink-0 ${meta.colorDot}`} aria-hidden="true" />
+      <span className="truncate">{category}</span>
     </span>
   );
 };

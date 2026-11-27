@@ -5,9 +5,10 @@ import { AlertCircle, ChevronRight, RefreshCw } from 'lucide-react';
 import { AboutAndLimits } from '../components/AboutAndLimits';
 import { AnalystLogin } from '../components/AnalystLogin';
 import { DashboardCharts } from '../components/DashboardCharts';
-import { PriorityBadge, StatusLabel } from '../components/PriorityBadge';
+import { CategoryLabel, PriorityBadge, StatusLabel } from '../components/PriorityBadge';
 import { supabase } from '../lib/supabase';
 import {
+  CATEGORY_GROUPS,
   getEffectivePriority,
   hasAiAnalysis,
   PRIORITY_LEVELS,
@@ -32,7 +33,11 @@ function formatReportTime(iso: string): string {
   if (sameDay) {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
-  return date.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return (
+    date.toLocaleDateString([], { month: 'short', day: 'numeric' }) +
+    ' ' +
+    date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  );
 }
 
 export const AnalystDashboardPage: React.FC<AnalystDashboardPageProps> = ({
@@ -45,6 +50,7 @@ export const AnalystDashboardPage: React.FC<AnalystDashboardPageProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [priorityFilter, setPriorityFilter] = useState<string>('All');
   const [statusFilter, setStatusFilter] = useState<string>('All');
+  const [categoryFilter, setCategoryFilter] = useState<string>('All');
 
   const fetchReports = async () => {
     if (!supabase || !session) return;
@@ -131,9 +137,10 @@ export const AnalystDashboardPage: React.FC<AnalystDashboardPageProps> = ({
       const effectivePriority = getEffectivePriority(report);
       const matchesPriority = priorityFilter === 'All' || effectivePriority === priorityFilter;
       const matchesStatus = statusFilter === 'All' || (report.status || 'New') === statusFilter;
-      return matchesPriority && matchesStatus;
+      const matchesCategory = categoryFilter === 'All' || report.category === categoryFilter;
+      return matchesPriority && matchesStatus && matchesCategory;
     });
-  }, [reports, priorityFilter, statusFilter]);
+  }, [reports, priorityFilter, statusFilter, categoryFilter]);
 
   if (authLoading) {
     return (
@@ -154,17 +161,17 @@ export const AnalystDashboardPage: React.FC<AnalystDashboardPageProps> = ({
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">
             Analyst triage dashboard
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-400 truncate">
-            Signed in as <span className="font-mono text-slate-300">{session.user.email}</span>
+          <p className="mt-1 text-xs sm:text-sm text-slate-300 truncate">
+            Signed in as <span className="font-mono text-slate-200">{session.user.email}</span>
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => void fetchReports()}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 self-start sm:self-auto rounded-xl border border-slate-700 bg-[#0F1622] px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[48px] items-center justify-center gap-2 self-start sm:self-auto rounded-xl border border-slate-700 bg-[#0F1622] px-4 py-2 text-xs sm:text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
         >
-          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+          <RefreshCw className="h-4 w-4" aria-hidden="true" />
           <span>Refresh queue</span>
         </button>
       </div>
@@ -182,25 +189,25 @@ export const AnalystDashboardPage: React.FC<AnalystDashboardPageProps> = ({
       {/* Top 4 KPI Cards */}
       <section aria-label="Summary metrics" className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="rounded-xl border border-slate-800 bg-[#0F1622] p-4">
-          <p className="text-xs font-medium text-slate-400">Total reports</p>
+          <p className="text-xs font-medium text-slate-300">Total reports</p>
           <p className="mt-2 font-mono text-2xl sm:text-3xl font-bold text-slate-100 tabular-nums">
             {metrics.totalReports}
           </p>
         </div>
         <div className="rounded-xl border border-slate-800 bg-[#0F1622] p-4">
-          <p className="text-xs font-medium text-slate-400">High priority</p>
+          <p className="text-xs font-medium text-slate-300">High priority</p>
           <p className="mt-2 font-mono text-2xl sm:text-3xl font-bold text-red-400 tabular-nums">
             {metrics.highPriorityCount}
           </p>
         </div>
         <div className="rounded-xl border border-slate-800 bg-[#0F1622] p-4">
-          <p className="text-xs font-medium text-slate-400">Reports today</p>
+          <p className="text-xs font-medium text-slate-300">Reports today</p>
           <p className="mt-2 font-mono text-2xl sm:text-3xl font-bold text-sky-400 tabular-nums">
             {metrics.reportsTodayCount}
           </p>
         </div>
         <div className="rounded-xl border border-slate-800 bg-[#0F1622] p-4">
-          <p className="text-xs font-medium text-slate-400">AI-analysed</p>
+          <p className="text-xs font-medium text-slate-300">AI-analysed</p>
           <p className="mt-2 font-mono text-2xl sm:text-3xl font-bold text-emerald-400 tabular-nums">
             {metrics.aiAnalysedCount}
           </p>
@@ -213,9 +220,9 @@ export const AnalystDashboardPage: React.FC<AnalystDashboardPageProps> = ({
       {/* Filters & Live Queue */}
       <section aria-label="Incoming reports" className="space-y-4">
         <div className="rounded-xl border border-slate-800 bg-[#0F1622] p-4 space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             <div className="space-y-1.5">
-              <span className="block text-xs font-medium text-slate-400">Priority filter</span>
+              <span className="block text-xs font-medium text-slate-300">Priority filter</span>
               <div className="flex flex-wrap gap-1.5">
                 {['All', ...PRIORITY_LEVELS].map((level) => {
                   const active = priorityFilter === level;
@@ -224,10 +231,10 @@ export const AnalystDashboardPage: React.FC<AnalystDashboardPageProps> = ({
                       key={level}
                       type="button"
                       onClick={() => setPriorityFilter(level)}
-                      className={`min-h-[44px] rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                      className={`min-h-[48px] rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
                         active
                           ? 'bg-sky-600 text-white'
-                          : 'border border-slate-700/80 bg-[#070B12] text-slate-300 hover:bg-slate-800'
+                          : 'border border-slate-700/80 bg-[#070B12] text-slate-200 hover:bg-slate-800'
                       }`}
                     >
                       {level}
@@ -238,7 +245,7 @@ export const AnalystDashboardPage: React.FC<AnalystDashboardPageProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <span className="block text-xs font-medium text-slate-400">Status filter</span>
+              <span className="block text-xs font-medium text-slate-300">Status filter</span>
               <div className="flex flex-wrap gap-1.5">
                 {['All', ...REPORT_STATUSES].map((status) => {
                   const active = statusFilter === status;
@@ -247,10 +254,10 @@ export const AnalystDashboardPage: React.FC<AnalystDashboardPageProps> = ({
                       key={status}
                       type="button"
                       onClick={() => setStatusFilter(status)}
-                      className={`min-h-[44px] rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                      className={`min-h-[48px] rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
                         active
                           ? 'bg-sky-600 text-white'
-                          : 'border border-slate-700/80 bg-[#070B12] text-slate-300 hover:bg-slate-800'
+                          : 'border border-slate-700/80 bg-[#070B12] text-slate-200 hover:bg-slate-800'
                       }`}
                     >
                       {status}
@@ -259,12 +266,35 @@ export const AnalystDashboardPage: React.FC<AnalystDashboardPageProps> = ({
                 })}
               </div>
             </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="category-filter" className="block text-xs font-medium text-slate-300">
+                Category filter
+              </label>
+              <select
+                id="category-filter"
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className="w-full min-h-[48px] rounded-lg border border-slate-700 bg-[#070B12] px-3 py-2 text-xs sm:text-sm font-medium text-slate-100 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/30"
+              >
+                <option value="All">All categories</option>
+                {CATEGORY_GROUPS.map((group) => (
+                  <optgroup key={group.id} label={group.heading}>
+                    {group.items.map((item) => (
+                      <option key={item.value} value={item.value}>
+                        {item.value}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 
         <div className="flex items-center justify-between gap-2 px-1">
           <h2 className="text-sm font-semibold text-slate-200">Live alert feed</h2>
-          <span className="font-mono text-xs text-slate-400 tabular-nums">
+          <span className="font-mono text-xs text-slate-300 tabular-nums">
             {filteredReports.length} shown
           </span>
         </div>
@@ -280,20 +310,21 @@ export const AnalystDashboardPage: React.FC<AnalystDashboardPageProps> = ({
           </div>
         ) : filteredReports.length === 0 ? (
           <div className="rounded-xl border border-slate-800 bg-[#0F1622] p-8 text-center">
-            <p className="text-sm font-medium text-slate-200">No reports match these filters</p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="text-sm font-medium text-slate-100">No reports match these filters</p>
+            <p className="mt-1 text-xs text-slate-300">
               {reports.length === 0
                 ? 'New public submissions will appear here automatically in real time.'
-                : 'Try resetting the priority or status filters above.'}
+                : 'Try resetting the priority, status, or category filters above.'}
             </p>
-            {(priorityFilter !== 'All' || statusFilter !== 'All') && (
+            {(priorityFilter !== 'All' || statusFilter !== 'All' || categoryFilter !== 'All') && (
               <button
                 type="button"
                 onClick={() => {
                   setPriorityFilter('All');
                   setStatusFilter('All');
+                  setCategoryFilter('All');
                 }}
-                className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-700"
+                className="mt-4 inline-flex min-h-[48px] items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-700"
               >
                 Reset filters
               </button>
@@ -309,12 +340,12 @@ export const AnalystDashboardPage: React.FC<AnalystDashboardPageProps> = ({
                   <button
                     type="button"
                     onClick={() => navigate(`/analyst/report/${report.id}`)}
-                    className="w-full min-h-[76px] rounded-xl border border-slate-800 bg-[#0F1622] p-4 text-left transition-colors hover:border-slate-700 hover:bg-[#131C2B] active:scale-[0.995] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                    className="w-full min-h-[80px] rounded-xl border border-slate-800 bg-[#0F1622] p-4 text-left transition-all duration-150 hover:border-slate-600 hover:bg-[#131C2B] active:scale-[0.995] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
-                          <span className="font-mono tabular-nums text-slate-300">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-300">
+                          <span className="font-mono tabular-nums text-slate-200">
                             {formatReportTime(report.created_at)}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -322,16 +353,16 @@ export const AnalystDashboardPage: React.FC<AnalystDashboardPageProps> = ({
                             {report.service}
                           </span>
                         </div>
-                        <p className="mt-1.5 text-sm sm:text-base font-semibold text-slate-100 truncate">
-                          {report.category}
-                        </p>
+                        <div className="mt-1.5">
+                          <CategoryLabel category={report.category} />
+                        </div>
                         <div className="mt-2.5 flex flex-wrap items-center gap-3">
                           <PriorityBadge priority={effectivePriority} />
                           <StatusLabel status={status} />
                         </div>
                       </div>
                       <ChevronRight
-                        className="h-5 w-5 shrink-0 text-slate-500 mt-1"
+                        className="h-5 w-5 shrink-0 text-slate-400 mt-1"
                         aria-hidden="true"
                       />
                     </div>
